@@ -1,0 +1,16 @@
+# local only
+.env
+.env.local
+node_modules/
+.DS_Store
+.vercel
+
+# full-size source photos (the web-ready copies ship in dist/ffh/assets/img)
+work/ffh/src/
+
+# the kit's stock media is not used by this site
+stock/
+
+# only the Francis Family Homes build is published
+dist/*
+!dist/ffh/
