@@ -153,9 +153,6 @@ em{font-style:italic}
   font-family:var(--disp);font-size:clamp(22px,2.1vw,32px);line-height:1.3}
 .why-list li[data-reveal].in{transition-delay:calc(var(--d) * .1s)}
 .why-list .n{font:500 11.5px var(--sans);letter-spacing:.2em;color:var(--muted)}
-.why-list .t>span{background:linear-gradient(var(--accent),var(--accent)) no-repeat 0 60%/0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;
-  transition:background-size 1.5s var(--eio),color 1.5s}
-.why-list li.in .t>span{background-size:100% 2px;color:oklch(0.955 0.012 80 / .58);transition-delay:calc(.7s + var(--d) * .25s)}
 .why-close{max-width:960px;margin:clamp(70px,9vw,120px) 0 0 auto;font-family:var(--disp);font-size:clamp(24px,2.5vw,38px);line-height:1.3;letter-spacing:-.01em}
 
 /* ================= ANSWERS ================= */
