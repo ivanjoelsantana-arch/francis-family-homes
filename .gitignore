@@ -14,3 +14,4 @@ stock/
 # only the Francis Family Homes build is published
 dist/*
 !dist/ffh/
+.env*
