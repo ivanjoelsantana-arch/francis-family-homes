@@ -54,7 +54,7 @@ export function page(c) {
     return `<img src="assets/img/${k}.webp" width="${w}" height="${h}" alt="${alt.replace(/"/g, '&quot;')}"${lazy ? ' loading="lazy" decoding="async"' : ''}${extra}>`;
   };
   const { defs } = logoParts();
-  const H = c.hero, A = c.answers, HM = c.homes, PR = c.process, OW = c.owners, PM = c.promise, ST = c.start, CT = c.contact;
+  const H = c.hero, A = c.answers, HM = c.homes, PR = c.process, OW = c.owners, PM = c.promise, ST = c.start, CT = c.contact, VI = c.visit;
 
   // ---------- pieces ----------
   const reviewQuote = (key) => {
@@ -139,7 +139,10 @@ export function page(c) {
 <link rel="stylesheet" href="_shared/premium2.css">
 <link rel="stylesheet" href="assets/ffh.css">
 <style>:root{--bg:${c.bg};--bg2:${c.bg2};--ink:${c.ink};--muted:${c.muted};--paper:${c.paper};--pink:${c.paperInk};--pmuted:${c.paperMuted};--accent:${c.accent};--accentHi:${c.accentHi};--disp:${c.disp};--sans:${c.sans}}</style>
-<script>document.documentElement.classList.add('js','is-loading')</script>
+<script>(function(){var R=document.documentElement,n=navigator,q=location.search,m=function(x){return matchMedia(x).matches};
+var t=m('(hover:none)')||m('(pointer:coarse)')||(n.maxTouchPoints>1&&/Mac/.test(n.platform||n.userAgent));
+if(/[?&]lite(&|$)/.test(q))t=true;if(/[?&]full(&|$)/.test(q))t=false;
+R.classList.add('js','is-loading');if(t)R.classList.add('touch');})();</script>
 <noscript><style>.ldr{display:none!important}.js.is-loading,.js.is-loading body{overflow:auto}</style></noscript>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
@@ -148,16 +151,14 @@ ${defs}
 
 <!-- ===== loader: a house is built in front of the FFH sun, then becomes the logo ===== -->
 <div class="ldr" id="ldr" aria-hidden="true" data-pre='["assets/img/h1.webp","assets/img/h2.webp","assets/img/h3.webp"]'>
+  <div class="ld-stage" id="ldStage">
+  <div class="ld-halo" id="ldHalo"></div>
+  <div class="ld-sun" id="ldSun"></div>
   <svg class="ldr-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">
     <defs>
-      <radialGradient id="ldHaloG"><stop offset="0" stop-color="oklch(0.601 0.234 27)" stop-opacity=".55"/><stop offset=".6" stop-color="oklch(0.601 0.234 27)" stop-opacity=".12"/><stop offset="1" stop-color="oklch(0.601 0.234 27)" stop-opacity="0"/></radialGradient>
       <filter id="ldGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     </defs>
     <g id="ldScene">
-      <g transform="translate(300 223) scale(0.27027) translate(-90 -370)">
-        <g id="ldHalo"><circle cx="923" cy="1211" r="1500" fill="url(#ldHaloG)"/></g>
-        <g id="ldSun"><circle cx="923" cy="1211" r="820" class="lg-sun"/></g>
-      </g>
       <rect id="ldGround" x="-1400" y="672.5" width="4400" height="900"/>
       <line id="ldHz" x1="-200" y1="672" x2="1800" y2="672"/>
       <g id="ldHouse">
@@ -181,6 +182,7 @@ ${defs}
       </g>
     </g>
   </svg>
+  </div>
   <p class="ldr-tag">Francis Family Homes <span>Morden, Manitoba</span></p>
   <div class="ldr-ui">
     <p class="ldr-stat"><i></i><span id="ldStat">Breaking ground</span></p>
@@ -209,9 +211,9 @@ ${defs}
 <main id="main">
 
 <!-- ===== hero: push-through, outside to in ===== -->
-<header class="hero" id="top" data-frames='${JSON.stringify(H.frames.map((f) => ({ src: `assets/img/${f.src}.webp`, fx: f.fx, fy: f.fy })))}'>
+<header class="hero" id="top" data-frames='${JSON.stringify(H.frames.map((f) => ({ fx: f.fx, fy: f.fy, ...dim(f.src) })))}'>
   <div class="hero-pin">
-    <canvas class="hero-cv" role="img" aria-label="${H.frames.map((f) => f.alt).join('. ')}"></canvas>
+    <div class="hero-cv" role="img" aria-label="${H.frames.map((f) => f.alt).join('. ')}">${H.frames.map((f, i) => `<div class="hero-l">${img(f.src, '', i ? '' : ' fetchpriority="high"', false).replace('<img ', '<img class="hero-im" decoding="async" ')}</div>`).join('')}</div>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-copy">
       <p class="kicker hero-k">${H.eye}</p>
@@ -329,7 +331,7 @@ ${defs}
   </div>
   <div class="rv" tabindex="0" role="region" aria-roledescription="carousel" aria-label="${c.reviews.length} homeowner reviews. Use the arrow keys to move.">
     <div class="rv-track">
-      <div class="rv-set">${rvSet}</div><div class="rv-set" aria-hidden="true">${rvSet}</div><div class="rv-set" aria-hidden="true">${rvSet}</div>
+      <div class="rv-set">${rvSet}</div><div class="rv-set" aria-hidden="true">${rvSet}</div>
     </div>
   </div>
 </section>
@@ -377,6 +379,33 @@ ${defs}
   </div>
 </section>
 
+<!-- ===== visit: the office on a map ===== -->
+<section class="visit" id="visit">
+  <div class="wrap visit-grid">
+    <div class="visit-txt">
+      <p class="kicker">${VI.k}</p>
+      <h2 class="h2" data-split>${VI.h}</h2>
+      <p class="visit-p" data-reveal>${VI.p}</p>
+      <address class="visit-addr" data-reveal>${CT.address.replace(', Morden', '<br>Morden')}</address>
+      <ul class="visit-tel" data-reveal>
+        <li><span>Heather</span><a href="tel:${CT.heather.tel}">${CT.heather.phone}</a></li>
+        <li><span>James</span><a href="tel:${CT.james.tel}">${CT.james.phone}</a></li>
+      </ul>
+      <div class="visit-ctas" data-reveal>
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(VI.place)}" target="_blank" rel="noopener" data-magnetic>Get directions <i aria-hidden="true">→</i></a>
+        <a class="btn-ghost" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(VI.place)}" target="_blank" rel="noopener">Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="map wiper" id="map" data-reveal>
+      <div class="wipe">
+        <iframe title="Map: Francis Family Homes, ${CT.address}" src="https://maps.google.com/maps?q=${encodeURIComponent(VI.place)}&amp;z=14&amp;hl=en&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe>
+        <div class="map-edge" aria-hidden="true"></div>
+        <button class="map-cover" type="button" aria-label="Use the map"><span class="map-hint"><i></i><span>Click to explore</span></span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <!-- ===== footer (aurora + particles from the engine, plus our own layer) ===== -->
@@ -388,7 +417,7 @@ ${defs}
       <p class="foot-line">${c.footer.line}</p>
     </div>
     <div class="foot-cols">
-      <div><p class="kicker">Office</p><p>${CT.address.replace(', Morden', '<br>Morden')}</p></div>
+      <div><p class="kicker">Office</p><p>${CT.address.replace(', Morden', '<br>Morden')}</p><a href="#visit">Map &amp; directions</a></div>
       <div><p class="kicker">Heather Francis</p><a href="tel:${CT.heather.tel}">${CT.heather.phone}</a><a href="mailto:${CT.heather.email}">${CT.heather.email}</a></div>
       <div><p class="kicker">James Francis</p><a href="tel:${CT.james.tel}">${CT.james.phone}</a><a href="mailto:${CT.james.email}">${CT.james.email}</a></div>
       <div><p class="kicker">Follow the builds</p><a href="${CT.instagram}" target="_blank" rel="noopener">Instagram</a><a href="${CT.facebook}" target="_blank" rel="noopener">Facebook</a></div>
@@ -405,13 +434,15 @@ ${defs}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
 <script src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
 <script>
 /* The engine splits headings into lines, so it starts once the real fonts are in (capped), then the page layer. */
-(function(){function add(s,cb){var e=document.createElement('script');e.src=s;if(cb)e.onload=cb;document.body.appendChild(e);}
+/* Touch screens (iPad, phones) keep native scrolling, so the smooth-scroll library is only fetched for mouse and trackpad. */
+(function(){function add(s){return new Promise(function(r){var e=document.createElement('script');e.src=s;e.onload=e.onerror=r;document.body.appendChild(e);});}
+var touch=document.documentElement.classList.contains('touch');
+var len=touch?Promise.resolve():add('https://unpkg.com/lenis@1.1.14/dist/lenis.min.js');
 var f=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,2500);})]):Promise.resolve();
-f.then(function(){add('_shared/premium2.js',function(){add('assets/ffh.js');});});})();
+Promise.all([f,len]).then(function(){return add('_shared/premium2.js');}).then(function(){add('assets/ffh.js');});})();
 </script>
 </body>
 </html>

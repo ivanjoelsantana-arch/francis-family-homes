@@ -57,9 +57,10 @@ em{font-style:italic}
 .ldr{display:none}
 .js .ldr{display:block;position:fixed;inset:0;z-index:9996;background:var(--bg);color:var(--ink);overflow:hidden;cursor:pointer}
 .ldr-svg{position:absolute;inset:0;width:100%;height:100%;--sw:1.6}
-#ldScene{transform:translateX(275px)}
-#ldSun,#ldHalo{transform:translateY(1750px)}
-#ldHalo{opacity:0}
+.ld-stage{position:absolute;inset:0;will-change:transform}
+.ld-sun,.ld-halo{position:absolute;left:0;top:0;border-radius:50%;will-change:transform}
+.ld-sun{background:var(--accent)}
+.ld-halo{opacity:0;background:radial-gradient(closest-side,oklch(0.601 0.234 27 / .55),oklch(0.601 0.234 27 / .12) 60%,oklch(0.601 0.234 27 / 0))}
 #ldGround{fill:var(--bg)}
 #ldHz{stroke:var(--ink);stroke-opacity:.32;stroke-width:var(--sw);transform-box:fill-box;transform-origin:center;transform:scaleX(0)}
 #ldSil{fill:var(--bg);opacity:0}
@@ -99,8 +100,13 @@ em{font-style:italic}
 /* ================= HERO ================= */
 .hero{position:relative;height:360vh;background:var(--bg)}
 .hero-pin{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden}
-.hero-cv{position:absolute;inset:0;width:100%;height:100%;display:block;transform:scale(1.08);transition:transform 2.6s var(--ez)}
+.hero-cv{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden;transform:scale(1.08);transition:transform 2.6s var(--ez)}
 .hero.go .hero-cv{transform:none}
+.hero-l{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0;will-change:transform,opacity}
+.hero-l+.hero-l{opacity:0}
+.hero-im{display:block;width:100%;height:100%;max-width:none;object-fit:cover;animation:breathe 8s ease-in-out infinite alternate}
+.hero.idle .hero-im{animation-play-state:paused}
+@keyframes breathe{from{transform:scale(1)}to{transform:scale(1.012)}}
 .hero-shade{position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,oklch(0.165 0.007 45 / .62) 0%,oklch(0.165 0.007 45 / 0) 26%,oklch(0.165 0.007 45 / 0) 42%,oklch(0.165 0.007 45 / .86) 100%),
              linear-gradient(90deg,oklch(0.165 0.007 45 / .55) 0%,oklch(0.165 0.007 45 / 0) 60%)}
@@ -202,18 +208,20 @@ em{font-style:italic}
 .ans-proof li:last-child{border-bottom:1px solid var(--pline)}
 .ans-proof li::before{content:"";flex:none;width:12px;height:6px;margin-top:6px;border-left:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:rotate(-45deg)}
 
-/* wipe reveal (image unmasked bottom-up, then settles) */
-/* the observer watches .wiper (an element clipped to nothing never counts as visible); the clip lives on .wipe */
+/* wipe reveal (image unmasked bottom-up, then settles). A cover in the section's colour shrinks
+   upward off the image: transform only, so the GPU animates it. --cover is set per section. */
 .wiper[data-reveal]{opacity:1;transform:none}
-.wiper .wipe{clip-path:inset(100% 0 0 0)}
+.wiper .wipe{position:relative}
+.wiper .wipe::after{content:"";position:absolute;inset:-1px;z-index:5;pointer-events:none;background:var(--cover,var(--paper));transform-origin:50% 0;transition:transform 1.35s var(--eio)}
+.wiper.in .wipe::after{transform:scaleY(0)}
 .wiper .wipe img{transform:scale(1.2);transition:transform 2s var(--ez)}
-.wiper.in .wipe{clip-path:inset(0);transition:clip-path 1.35s var(--eio)}
 .wiper.in .wipe img{transform:none}
 .wiper figcaption{opacity:0;transition:opacity 1s .7s}
 .wiper.in figcaption{opacity:1}
 
 /* ================= HOMES ================= */
 .homes{background:var(--bg)}
+.homes-pin.sticky{position:sticky;top:0}
 .homes-pin{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:clamp(80px,10vh,120px) 0 clamp(22px,4vh,46px);overflow:hidden}
 .homes-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:clamp(28px,5vh,56px)}
 .homes-head .kicker{margin-bottom:20px}
@@ -253,7 +261,7 @@ em{font-style:italic}
 .pr-step p{margin:0;max-width:46ch;font-size:16.5px;color:var(--pbody)}
 
 /* ================= OWNERS ================= */
-.owners{padding:clamp(120px,16vh,200px) 0;overflow:hidden}
+.owners{--cover:var(--bg);padding:clamp(120px,16vh,200px) 0;overflow:hidden}
 .own-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(44px,6vw,120px);align-items:center}
 .own-fig{position:relative;margin:0}
 .own-sun{position:absolute;left:-14%;bottom:-12%;width:58%;aspect-ratio:1;border-radius:50%;background:var(--accent);box-shadow:0 0 120px oklch(0.601 0.234 27 / .35);will-change:transform}
@@ -351,6 +359,7 @@ em{font-style:italic}
 .fx2 i{position:absolute;bottom:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:oklch(0.9 0.09 50);
   box-shadow:0 0 8px var(--accentHi),0 0 22px var(--accent);opacity:0;animation:fpRise var(--t) linear var(--dl) infinite}
 @keyframes fpRise{0%{transform:translate(0,0) scale(.6);opacity:0}12%{opacity:var(--o)}65%{opacity:calc(var(--o) * .75)}100%{transform:translate(var(--dx),calc(var(--rise) * -1)) scale(1);opacity:0}}
+.foot:not(.live) .footfx>*,.foot:not(.live) .fx2>*{animation-play-state:paused}
 .foot-in{display:flex;flex-direction:column;gap:clamp(44px,6vw,80px)}
 .foot-sign{margin:0;font-family:var(--disp);font-size:clamp(70px,13vw,220px);line-height:.88;letter-spacing:-.035em}
 .foot-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:30px 60px}
@@ -363,6 +372,33 @@ em{font-style:italic}
 .foot-cols a:hover{color:var(--accentHi)}
 .foot-bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 30px;padding-top:26px;border-top:1px solid var(--line);font-size:12.5px;letter-spacing:.05em;color:var(--muted)}
 .foot-bot p{margin:0}
+
+/* ================= VISIT (map) ================= */
+.visit{--cover:var(--bg2);padding:clamp(100px,14vh,170px) 0;background:var(--bg2);border-top:1px solid var(--line)}
+.visit-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(40px,6vw,110px);align-items:center}
+.visit .h2{font-size:clamp(40px,4.6vw,76px)}
+.visit-p{max-width:470px;margin:28px 0 0;font-size:clamp(16.5px,1.25vw,19px);color:var(--body)}
+.visit-addr{margin:38px 0 0;padding-top:30px;border-top:1px solid var(--line);font-family:var(--disp);font-style:normal;font-size:clamp(26px,2.3vw,36px);line-height:1.18;letter-spacing:-.012em}
+.visit-tel{display:flex;flex-wrap:wrap;gap:10px 34px;list-style:none;margin:22px 0 0;padding:0}
+.visit-tel li{display:flex;align-items:baseline;gap:12px;font-size:15.5px}
+.visit-tel span{font:500 10.5px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.visit-tel a{color:var(--ink);transition:color .3s}
+.visit-tel a:hover{color:var(--accentHi)}
+.visit-ctas{display:flex;flex-wrap:wrap;align-items:center;gap:18px 34px;margin-top:40px}
+.map{position:relative;margin:0;aspect-ratio:16/11}
+.map .wipe{position:absolute;inset:0;overflow:hidden;border:1px solid var(--line);background:oklch(0.22 0.008 45)}
+/* Google's embed can't be restyled, so it is toned to the site: inverted to dark, hue turned back so the
+   pin stays red, then muted and warmed. Google's own logo and credits stay visible. */
+.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;
+  filter:invert(.9) hue-rotate(180deg) saturate(.62) sepia(.12) brightness(.94) contrast(.97)}
+.map.on iframe{pointer-events:auto}
+.map-edge{position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 70px 6px oklch(0.19 0.008 45 / .5)}
+.map.on .map-edge{opacity:0}
+.map-cover{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:10px;padding:clamp(14px,1.8vw,24px);border:0;background:none;color:var(--ink);cursor:pointer}
+.map.on .map-cover{display:none}
+.map-hint{display:inline-flex;align-items:center;gap:12px;padding:13px 18px;border:1px solid var(--line);background:oklch(0.165 0.007 45 / .9);font:500 10.5px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--body);transition:color .3s,border-color .3s}
+.map-hint i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px oklch(0.601 0.234 27 / .28)}
+.map-cover:hover .map-hint{color:var(--ink);border-color:oklch(0.601 0.234 27 / .6)}
 
 /* ================= MOBILE BAR ================= */
 .mbar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:9000;display:none;gap:8px;padding:7px;border:1px solid var(--line);border-radius:6px;
@@ -390,6 +426,8 @@ em{font-style:italic}
   .rv-side{align-items:flex-start}
   .rv-note{text-align:left}
   .own-fig{max-width:560px}
+  .visit-grid{grid-template-columns:minmax(0,1fr)}
+  .map{aspect-ratio:3/2}
 }
 @media (max-width:899px){
   .mbar{display:flex}
@@ -433,9 +471,26 @@ em{font-style:italic}
   .st-ctas{flex-direction:column;gap:14px}
   .foot-cols{grid-template-columns:minmax(0,1fr)}
   .rv-btn{width:48px;height:48px}
+  .map{aspect-ratio:4/5}
 }
 @media (prefers-reduced-motion:reduce){
   .seal-ring,.hero-hint i,.ldr-stat i,.fx2 .au2{animation:none}
-  .wiper .wipe{clip-path:none}
+  .wiper .wipe::after{display:none}
   .wiper .wipe img{transform:none}
+  .hero-im{animation:none}
 }
+
+/* ================= TOUCH (iPad, phones) =================
+   Mobile Safari pays for every full-screen blend layer and blur filter on every frame, so touch
+   screens get the same look built from cheaper parts: no film grain, a plain vignette, solid glass,
+   and the footer glow drawn as soft gradients instead of blurred shapes. */
+.touch .grain{display:none}
+.touch .grade{mix-blend-mode:normal;background:radial-gradient(132% 112% at 50% 36%,transparent 52%,oklch(0.17 0.02 60 / .16) 100%)}
+.touch .nav.solid{background:oklch(0.165 0.007 45 / .96);-webkit-backdrop-filter:none;backdrop-filter:none}
+.touch .mbar{background:oklch(0.205 0.009 45 / .97);-webkit-backdrop-filter:none;backdrop-filter:none}
+.touch .foot .footfx .aurora{filter:none;opacity:.72;
+  background:radial-gradient(48% 66% at 28% 100%,var(--accent),color-mix(in oklch,var(--accent) 55%,transparent) 20%,color-mix(in oklch,var(--accent) 18%,transparent) 44%,transparent 70%),
+             radial-gradient(42% 58% at 72% 100%,var(--accent),color-mix(in oklch,var(--accent) 55%,transparent) 20%,color-mix(in oklch,var(--accent) 18%,transparent) 44%,transparent 70%)}
+.touch .fx2 .au2{filter:none;opacity:.32;
+  background:radial-gradient(44% 48% at 50% 100%,var(--accentHi),color-mix(in oklch,var(--accentHi) 45%,transparent) 30%,color-mix(in oklch,var(--accentHi) 12%,transparent) 56%,transparent 76%)}
+.touch .footfx .dot:nth-child(2n){display:none}

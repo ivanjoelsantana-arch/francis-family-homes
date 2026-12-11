@@ -280,6 +280,13 @@ export default {
     ps: 'Every month you wait is another month of rent, or another winter in a house that doesn’t fit. The first session costs nothing, and you’ll walk out knowing exactly what your home would take.',
   },
 
+  visit: {
+    k: 'Visit the office',
+    h: 'Find us in <em>Morden.</em>',
+    p: 'Plans, samples and straight answers, a short drive from anywhere in the Pembina Valley. Call ahead and we’ll have the coffee on.',
+    place: 'Francis Family Homes, 126 Maple St, Morden, MB R6M 1H4',
+  },
+
   footer: {
     line: 'Designing and building one-of-a-kind homes across the Pembina Valley.',
     sign: 'Welcome <em>home.</em>',

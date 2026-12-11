@@ -14,16 +14,31 @@
 
   var $ = function (id) { return D.getElementById(id); };
   var svg = L.querySelector('svg'), statEl = $('ldStat'), pctEl = $('ldPct'), barEl = $('ldBar');
+  var stage = $('ldStage'), sun = $('ldSun'), halo = $('ldHalo');
   var EZ = 'cubic-bezier(.16,1,.3,1)', EIO = 'cubic-bezier(.76,0,.24,1)', EOUT = 'cubic-bezier(.22,1,.36,1)';
 
+  // The sun and its halo are plain circles, so they live outside the SVG as their own GPU layers:
+  // moving them never repaints the drawing. fit() pins them to the SVG's coordinates.
+  var RISE = 1750 * 0.27027, SHIFT = 275, rise = 0, shift = 0;
   function fit() {
     var por = innerWidth / innerHeight < 1.05;
     var vb = por ? [270, 140, 1060, 640] : [0, 0, 1600, 900];
     svg.setAttribute('viewBox', vb.join(' '));
     var s = Math.min(innerWidth / vb[2], innerHeight / vb[3]);
     svg.style.setProperty('--sw', (1.7 / s).toFixed(2));
+    var ox = (innerWidth - vb[2] * s) / 2 - vb[0] * s, oy = (innerHeight - vb[3] * s) / 2 - vb[1] * s;
+    var cx = 300 + (923 - 90) * 0.27027, cy = 223 + (1211 - 370) * 0.27027;
+    [[sun, 820], [halo, 1500]].forEach(function (c) {
+      var r = c[1] * 0.27027, d = 2 * r * s;
+      c[0].style.width = c[0].style.height = d.toFixed(1) + 'px';
+      c[0].style.left = (ox + (cx - r) * s).toFixed(1) + 'px';
+      c[0].style.top = (oy + (cy - r) * s).toFixed(1) + 'px';
+    });
+    rise = RISE * s; shift = SHIFT * s;
   }
   fit(); addEventListener('resize', fit);
+  stage.style.transform = 'translateX(' + shift + 'px)';
+  sun.style.transform = halo.style.transform = 'translateY(' + rise + 'px)';
 
   // ---- real loading: hero photos + fonts ----
   var pre = []; try { pre = JSON.parse(L.getAttribute('data-pre') || '[]'); } catch (e) {}
@@ -60,15 +75,15 @@
   var timers = [];
   function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
 
-  var scene = $('ldScene'), sun = $('ldSun'), halo = $('ldHalo'), hz = $('ldHz'), house = $('ldHouse'), sil = $('ldSil');
+  var hz = $('ldHz'), house = $('ldHouse'), sil = $('ldSil');
   var strokes = [].slice.call(L.querySelectorAll('.ld-s')), wins = [].slice.call(L.querySelectorAll('.ld-w'));
   var parts = ['ldFF', 'ldH', 'ldW1', 'ldW2', 'ldW3'].map($);
 
   // ---- Act 1: the build ----
   function act1() {
     A(hz, [{ transform: 'scaleX(0)', opacity: 0.0 }, { transform: 'scaleX(1)', opacity: 1 }], { duration: 1100, easing: EOUT });
-    A(halo, [{ transform: 'translateY(1750px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 2000, delay: 150, easing: EOUT });
-    A(sun, [{ transform: 'translateY(1750px)' }, { transform: 'none' }], { duration: 2000, delay: 150, easing: EOUT });
+    A(halo, [{ transform: 'translateY(' + rise + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 2000, delay: 150, easing: EOUT });
+    A(sun, [{ transform: 'translateY(' + rise + 'px)' }, { transform: 'none' }], { duration: 2000, delay: 150, easing: EOUT });
     var plan = [[0, 450, 520], [1, 800, 560], [2, 1150, 460], [3, 1300, 700], [4, 1700, 420]];
     plan.forEach(function (p) { A(strokes[p[0]], [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: p[2], delay: p[1], easing: 'cubic-bezier(.65,0,.35,1)' }); });
     wins.forEach(function (w, i) {
@@ -88,7 +103,7 @@
     A(house, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px)' }], { duration: 520 * k, easing: 'ease-in' });
     A(hz, [{ opacity: 1 }, { opacity: 0 }], { duration: 700 * k });
     A(halo, [{ opacity: 1 }, { opacity: 0.35 }], { duration: 1200 * k });
-    A(scene, [{ transform: 'translateX(275px)' }, { transform: 'none' }], { duration: 1150 * k, delay: 180 * k, easing: EIO });
+    A(stage, [{ transform: 'translateX(' + shift + 'px)' }, { transform: 'none' }], { duration: 1150 * k, delay: 180 * k, easing: EIO });
     parts.forEach(function (p, i) {
       A(p, [{ opacity: 0, transform: 'translateY(' + (i ? 90 : 140) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 900 * k, delay: (260 + (i ? 200 + i * 110 : 0)) * k });
     });
@@ -107,7 +122,7 @@
       A(L, [{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease' }).onfinish = function () { L.remove(); };
       return;
     }
-    A(svg, [{ transform: 'none' }, { transform: 'translateY(-14%)', opacity: 0.4 }], { duration: 1100, easing: EIO });
+    A(stage, [{ transform: 'none' }, { transform: 'translateY(-14%)', opacity: 0.4 }], { duration: 1100, easing: EIO });
     A(L.querySelector('.ldr-ui'), [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
     A(L, [{ transform: 'none' }, { transform: 'translateY(-100%)' }], { duration: 1100, easing: EIO }).onfinish = function () {
       cancelAnimationFrame(rafC); L.remove();
@@ -119,7 +134,7 @@
   if (reduce) {
     // static lockup, no motion
     [sun, halo].forEach(function (e) { e.style.transform = 'none'; });
-    scene.style.transform = 'none'; house.style.opacity = 0; hz.style.opacity = 0;
+    stage.style.transform = 'none'; halo.style.opacity = 1; house.style.opacity = 0; hz.style.opacity = 0;
     parts.forEach(function (p) { p.style.opacity = 1; });
     assetsReady(2500).then(function () { finishing = true; setTimeout(exit, 350); });
     return;
